@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: homecare_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: homecare
+      POSTGRES_PASSWORD: homecare_dev_password
+      POSTGRES_DB: homecare_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - homecare_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homecare -d homecare_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  homecare_pgdata:
