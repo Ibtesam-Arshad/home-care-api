@@ -2,12 +2,13 @@ import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_admin, require_doctor
+from app.core.storage import delete_document, read_document, save_document
 from app.models.models import (
     DoctorProfile,
     DocumentType,
@@ -35,9 +36,14 @@ admin_verification_router = APIRouter(
     tags=["Admin Verification Gate"],
 )
 
-UPLOADS_ROOT = Path(__file__).resolve().parents[2] / "uploads"
 MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MB
-ALLOWED_EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png"}
+EXTENSION_MIME_TYPES = {
+    ".pdf": "application/pdf",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+}
+ALLOWED_EXTENSIONS = set(EXTENSION_MIME_TYPES.keys())
 ALLOWED_PAYMENT_METHODS = {
     "Debit / Credit Card",
     "JazzCash",
@@ -50,6 +56,12 @@ REQUIRED_DOC_TYPES = (
     DocumentType.CNIC_BACK.value,
 )
 VALID_DOC_TYPES = {dt.value for dt in DocumentType}
+
+
+def _resolve_mime_type(ext: str, uploaded_content_type: str | None) -> str:
+    if uploaded_content_type and uploaded_content_type != "application/octet-stream":
+        return uploaded_content_type
+    return EXTENSION_MIME_TYPES.get(ext, "application/octet-stream")
 
 
 def _serialize_doc(doc: VerificationDocument) -> VerificationDocumentOut:
@@ -130,12 +142,14 @@ async def upload_verification_document(
             detail="File exceeds the 5 MB size limit.",
         )
 
-    doctor_dir = UPLOADS_ROOT / profile.id
-    doctor_dir.mkdir(parents=True, exist_ok=True)
-
+    mime_type = _resolve_mime_type(ext, file.content_type)
     stored_name = f"{cleaned_type}_{uuid.uuid4().hex[:10]}{ext}"
-    stored_path = doctor_dir / stored_name
-    stored_path.write_bytes(content)
+    stored_path = save_document(
+        doctor_id=profile.id,
+        stored_name=stored_name,
+        content=content,
+        content_type=mime_type,
+    )
 
     # Replace existing document of the same type if already uploaded
     existing = db.execute(
@@ -146,11 +160,10 @@ async def upload_verification_document(
     ).scalar_one_or_none()
 
     if existing is not None:
-        old_path = Path(existing.file_path)
-        old_path.unlink(missing_ok=True)
+        delete_document(existing.file_path)
         existing.file_name = original_name
-        existing.file_path = str(stored_path)
-        existing.mime_type = file.content_type or "application/octet-stream"
+        existing.file_path = stored_path
+        existing.mime_type = mime_type
         existing.file_size_bytes = len(content)
         doc_record = existing
     else:
@@ -158,8 +171,8 @@ async def upload_verification_document(
             doctor_id=profile.id,
             doc_type=cleaned_type,
             file_name=original_name,
-            file_path=str(stored_path),
-            mime_type=file.content_type or "application/octet-stream",
+            file_path=stored_path,
+            mime_type=mime_type,
             file_size_bytes=len(content),
         )
         db.add(doc_record)
@@ -190,7 +203,7 @@ def delete_verification_document(
     if doc is None:
         raise HTTPException(status_code=404, detail="Document not found.")
 
-    Path(doc.file_path).unlink(missing_ok=True)
+    delete_document(doc.file_path)
     db.delete(doc)
     db.commit()
     return {"message": "Document removed.", "id": doc_id}
@@ -201,7 +214,7 @@ def download_verification_document(
     doc_id: str,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> FileResponse:
+) -> Response:
     doc = db.get(VerificationDocument, doc_id)
     if doc is None:
         raise HTTPException(status_code=404, detail="Document not found.")
@@ -218,14 +231,15 @@ def download_verification_document(
             detail="You do not have permission to access this document.",
         )
 
-    path = Path(doc.file_path)
-    if not path.exists():
+    data = read_document(doc.file_path)
+    if data is None:
         raise HTTPException(status_code=404, detail="Stored file not found on server.")
 
-    return FileResponse(
-        path=path,
+    safe_name = doc.file_name.replace('"', "").replace("\n", "").replace("\r", "")
+    return Response(
+        content=data,
         media_type=doc.mime_type,
-        filename=doc.file_name,
+        headers={"Content-Disposition": f'inline; filename="{safe_name}"'},
     )
 
 
