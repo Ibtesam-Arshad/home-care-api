@@ -1,5 +1,8 @@
+from pathlib import Path
+
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -15,9 +18,11 @@ from app.routers.verification import (
     doctor_verification_router,
 )
 
+ADMIN_INDEX_PATH = Path(__file__).resolve().parent / "static" / "admin" / "index.html"
+
 app = FastAPI(
     title=settings.app_name,
-    version="0.5.0",
+    version="0.6.0",
     description="Backend API for Home Care (Pakistan healthcare appointment platform).",
 )
 
@@ -46,7 +51,15 @@ def root() -> dict[str, str]:
         "service": settings.app_name,
         "status": "running",
         "docs": "/docs",
+        "admin": "/admin",
     }
+
+
+@app.get("/admin", include_in_schema=False)
+def admin_panel() -> FileResponse:
+    if not ADMIN_INDEX_PATH.exists():
+        raise HTTPException(status_code=404, detail="Admin panel build not found.")
+    return FileResponse(ADMIN_INDEX_PATH, media_type="text/html")
 
 
 @app.get("/health", tags=["System"])
