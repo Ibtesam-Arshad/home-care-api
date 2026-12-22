@@ -12,7 +12,7 @@ from app.routers.appointments import router as appointments_router
 from app.routers.auth import router as auth_router
 from app.routers.doctors import clinics_router, doctors_router
 from app.routers.payouts import admin_payouts_router, doctor_payouts_router
-from app.routers.profile import router as profile_router
+from app.routers.profile import media_router, router as profile_router
 from app.routers.verification import (
     admin_verification_router,
     doctor_verification_router,
@@ -36,6 +36,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(profile_router)
+app.include_router(media_router)
 app.include_router(doctor_verification_router)
 app.include_router(admin_verification_router)
 app.include_router(doctors_router)

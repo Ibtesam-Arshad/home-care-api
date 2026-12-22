@@ -1,12 +1,16 @@
+import uuid
+from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
+from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_doctor, require_patient
 from app.core.security import hash_password, normalize_pk_phone, verify_password
+from app.core.storage import delete_avatar, read_avatar, save_avatar
 from app.models.models import DoctorProfile, SavedDoctor, User, UserRole
 from app.routers.auth import serialize_doctor, serialize_patient
 from app.schemas.auth import (
@@ -18,18 +22,53 @@ from app.schemas.auth import (
 )
 
 router = APIRouter(prefix="/me", tags=["Profile"])
+media_router = APIRouter(prefix="/media", tags=["Media"])
+
+MAX_AVATAR_BYTES = 3 * 1024 * 1024  # 3 MB
+AVATAR_MIME_TYPES = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+}
 
 
-@router.get("")
-def get_my_profile(user: User = Depends(get_current_user)) -> dict[str, Any]:
+def _extract_stored_avatar_name(photo_url: str | None, user_id: str) -> str | None:
+    if not photo_url:
+        return None
+    marker = f"/media/avatars/{user_id}/"
+    idx = photo_url.find(marker)
+    if idx == -1:
+        return None
+    tail = photo_url[idx + len(marker) :].split("?")[0].strip()
+    return tail or None
+
+
+def _build_avatar_url(request: Request, user_id: str, stored_name: str) -> str:
+    proto = (
+        request.headers.get("x-forwarded-proto", request.url.scheme)
+        .split(",")[0]
+        .strip()
+    )
+    host = (
+        request.headers.get("x-forwarded-host", request.url.netloc)
+        .split(",")[0]
+        .strip()
+    )
+    return f"{proto}://{host}/media/avatars/{user_id}/{stored_name}"
+
+
+def _serialize_me_payload(user: User) -> dict[str, Any]:
     if user.role == UserRole.DOCTOR.value and user.doctor_profile is not None:
         return {
             "role": user.role,
+            "photo_url": user.photo_url,
             "doctor": serialize_doctor(user.doctor_profile).model_dump(),
         }
     if user.role == UserRole.PATIENT.value:
         return {
             "role": user.role,
+            "photo_url": user.photo_url,
             "patient": serialize_patient(user).model_dump(),
         }
     return {
@@ -37,7 +76,92 @@ def get_my_profile(user: User = Depends(get_current_user)) -> dict[str, Any]:
         "id": user.id,
         "name": user.full_name,
         "email": user.email,
+        "photo_url": user.photo_url,
     }
+
+
+@router.get("")
+def get_my_profile(user: User = Depends(get_current_user)) -> dict[str, Any]:
+    return _serialize_me_payload(user)
+
+
+@router.post("/photo")
+async def upload_my_profile_photo(
+    request: Request,
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    original_name = Path(file.filename or "avatar.jpg").name
+    ext = Path(original_name).suffix.lower()
+    if ext not in AVATAR_MIME_TYPES:
+        raise HTTPException(
+            status_code=422,
+            detail="Only JPG, JPEG, PNG, or WEBP images are allowed for profile photos.",
+        )
+
+    content = await file.read()
+    if len(content) == 0:
+        raise HTTPException(status_code=422, detail="Uploaded image is empty.")
+    if len(content) > MAX_AVATAR_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="Profile photo exceeds the 3 MB size limit.",
+        )
+
+    mime_type = AVATAR_MIME_TYPES[ext]
+    stored_name = f"avatar_{uuid.uuid4().hex[:12]}{ext}"
+
+    old_name = _extract_stored_avatar_name(user.photo_url, user.id)
+    save_avatar(
+        user_id=user.id,
+        stored_name=stored_name,
+        content=content,
+        content_type=mime_type,
+    )
+
+    user.photo_url = _build_avatar_url(request, user.id, stored_name)
+    db.commit()
+    db.refresh(user)
+
+    if old_name and old_name != stored_name:
+        delete_avatar(user.id, old_name)
+
+    return _serialize_me_payload(user)
+
+
+@router.delete("/photo")
+def remove_my_profile_photo(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    old_name = _extract_stored_avatar_name(user.photo_url, user.id)
+    user.photo_url = None
+    db.commit()
+    db.refresh(user)
+
+    if old_name:
+        delete_avatar(user.id, old_name)
+
+    return _serialize_me_payload(user)
+
+
+@media_router.get("/avatars/{user_id}/{filename}")
+def get_public_avatar(user_id: str, filename: str) -> Response:
+    ext = Path(filename).suffix.lower()
+    mime_type = AVATAR_MIME_TYPES.get(ext)
+    if mime_type is None:
+        raise HTTPException(status_code=404, detail="Avatar not found.")
+
+    data = read_avatar(user_id, filename)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Avatar not found.")
+
+    return Response(
+        content=data,
+        media_type=mime_type,
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+    )
 
 
 @router.patch("/patient", response_model=PatientProfileOut)

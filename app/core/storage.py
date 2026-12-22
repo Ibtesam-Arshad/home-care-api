@@ -89,3 +89,56 @@ def delete_document(file_path: str) -> None:
         return
 
     Path(file_path).unlink(missing_ok=True)
+
+
+# ---- Profile Avatars (Patients & Doctors) ----
+
+def _is_safe_segment(segment: str) -> bool:
+    return bool(segment) and Path(segment).name == segment and ".." not in segment
+
+
+def save_avatar(
+    user_id: str,
+    stored_name: str,
+    content: bytes,
+    content_type: str,
+) -> str:
+    if settings.s3_enabled:
+        key = f"avatars/{user_id}/{stored_name}"
+        _get_s3_client().put_object(
+            Bucket=settings.s3_bucket_name.strip(),
+            Key=key,
+            Body=content,
+            ContentType=content_type,
+        )
+        return f"{S3_PREFIX}{key}"
+
+    avatar_dir = UPLOADS_ROOT / "avatars" / user_id
+    avatar_dir.mkdir(parents=True, exist_ok=True)
+    stored_path = avatar_dir / stored_name
+    stored_path.write_bytes(content)
+    return str(stored_path)
+
+
+def read_avatar(user_id: str, stored_name: str) -> bytes | None:
+    if not (_is_safe_segment(user_id) and _is_safe_segment(stored_name)):
+        return None
+
+    if settings.s3_enabled:
+        return read_document(f"{S3_PREFIX}avatars/{user_id}/{stored_name}")
+
+    path = UPLOADS_ROOT / "avatars" / user_id / stored_name
+    if not path.exists():
+        return None
+    return path.read_bytes()
+
+
+def delete_avatar(user_id: str, stored_name: str) -> None:
+    if not (_is_safe_segment(user_id) and _is_safe_segment(stored_name)):
+        return
+
+    if settings.s3_enabled:
+        delete_document(f"{S3_PREFIX}avatars/{user_id}/{stored_name}")
+        return
+
+    (UPLOADS_ROOT / "avatars" / user_id / stored_name).unlink(missing_ok=True)
