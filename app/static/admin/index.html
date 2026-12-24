@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Home Care · Admin Operations Panel</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
-  <style>
+  <style nonce="{{CSP_NONCE}}">
     :root {
       --primary: #1A604C;
       --primary-hover: #104D3C;
@@ -29,7 +28,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: var(--canvas);
       color: var(--ink);
       min-height: 100vh;
@@ -37,7 +36,6 @@
     }
 
     h1, h2, h3, .brand-title {
-      font-family: "Manrope", sans-serif;
       letter-spacing: -0.02em;
     }
 
@@ -46,6 +44,27 @@
     }
 
     .hidden { display: none !important; }
+
+    /* ---- Utility Classes (keeps strict nonce-only CSP) ---- */
+    .brand-title-lg { font-size: 18px; font-weight: 800; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .muted-xs { font-size: 12px; color: var(--muted); }
+    .muted-sm { font-size: 13px; color: var(--muted); }
+    .modal-desc { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .cell-sub { color: var(--muted); font-size: 12px; }
+    .warn-note {
+      font-size: 12px;
+      color: var(--warn-ink);
+      background: var(--warn-bg);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .preview-error {
+      color: var(--err-ink);
+      padding: 20px;
+      font-weight: 700;
+      text-align: center;
+    }
 
     /* ---- Login View ---- */
     .login-wrap {
@@ -82,7 +101,6 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-family: "Manrope", sans-serif;
       font-size: 18px;
     }
 
@@ -124,6 +142,7 @@
       font-size: 14px;
       cursor: pointer;
       transition: all 0.15s;
+      text-decoration: none;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -195,7 +214,7 @@
       box-shadow: var(--shadow);
     }
     .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-family: "Manrope", sans-serif; font-size: 26px; font-weight: 800; margin-top: 6px; color: var(--ink); }
+    .kpi-value { font-size: 26px; font-weight: 800; margin-top: 6px; color: var(--ink); }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
     .tabs {
@@ -323,6 +342,7 @@
       font-size: 13px;
       cursor: pointer;
       transition: border-color 0.15s;
+      color: var(--ink);
     }
     .file-chip:hover { border-color: var(--primary); color: var(--primary); }
     .file-chip small { color: var(--muted); font-size: 11px; }
@@ -432,6 +452,8 @@
       background: #EEF3F0;
       border-radius: 12px;
       overflow: hidden;
+      color: var(--muted);
+      font-size: 14px;
     }
     .preview-box img {
       max-width: 100%;
@@ -467,23 +489,23 @@
       <div class="brand-badge">
         <div class="brand-icon">HC</div>
         <div>
-          <div class="brand-title" style="font-size:18px;font-weight:800;">Home Care</div>
-          <div style="font-size:12px;color:var(--muted);">Pakistan Admin Operations</div>
+          <div class="brand-title brand-title-lg">Home Care</div>
+          <div class="brand-sub">Pakistan Admin Operations</div>
         </div>
       </div>
       <h1>Admin Sign In</h1>
       <p>Review PMDC credentials, preview uploaded CNIC/license files, and settle Monday doctor payouts.</p>
 
-      <div id="loginError" class="error-banner hidden"></div>
+      <div id="loginError" class="error-banner hidden" role="alert"></div>
 
-      <form id="loginForm">
+      <form id="loginForm" autocomplete="off">
         <div class="field">
           <label for="adminEmail">Administrator Email</label>
-          <input id="adminEmail" type="email" required value="admin@homecare.pk" placeholder="admin@homecare.pk" />
+          <input id="adminEmail" type="email" required autocomplete="username" spellcheck="false" placeholder="Enter administrator email" />
         </div>
         <div class="field">
           <label for="adminPassword">Password</label>
-          <input id="adminPassword" type="password" required placeholder="Enter admin password" />
+          <input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Enter admin password" />
         </div>
         <button id="loginBtn" type="submit" class="btn btn-primary btn-full">Sign In to Console</button>
       </form>
@@ -616,7 +638,7 @@
       <div class="modal-head">
         <div>
           <h3 id="previewTitle">Document Preview</h3>
-          <div id="previewSub" style="font-size:12px;color:var(--muted);"></div>
+          <div id="previewSub" class="brand-sub"></div>
         </div>
         <button id="closePreviewBtn" class="btn btn-outline btn-sm" type="button">Close</button>
       </div>
@@ -624,7 +646,7 @@
         <div id="previewContent" class="preview-box">Loading document...</div>
       </div>
       <div class="modal-foot">
-        <a id="downloadDocLink" class="btn btn-primary btn-sm" download>Download File</a>
+        <a id="downloadDocLink" class="btn btn-primary btn-sm hidden" rel="noopener noreferrer" download>Download File</a>
       </div>
     </div>
   </div>
@@ -638,12 +660,12 @@
       </div>
       <form id="rejectForm">
         <div class="modal-body">
-          <p id="rejectDoctorSummary" style="font-size:14px;color:var(--muted);margin-bottom:14px;"></p>
+          <p id="rejectDoctorSummary" class="modal-desc"></p>
           <div class="field">
             <label for="rejectReasonInput">Rejection Reason (shown to doctor, min 8 characters)</label>
             <textarea id="rejectReasonInput" rows="4" required minlength="8" placeholder="e.g. PMDC certificate photo is blurry. Please upload a clearer scan."></textarea>
           </div>
-          <div style="font-size:12px;color:var(--warn-ink);background:var(--warn-bg);padding:10px 12px;border-radius:10px;">
+          <div class="warn-note">
             If the doctor already paid the one-time PKR 5,000 registration fee, rejecting automatically marks it as refundable.
           </div>
         </div>
@@ -654,27 +676,29 @@
     </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script>
+  <script nonce="{{CSP_NONCE}}">
+    "use strict";
+
     const TOKEN_KEY = "homecare_admin_jwt";
     const ADMIN_NAME_KEY = "homecare_admin_name";
+    const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 
     let verifications = [];
     let payoutOverview = null;
     let currentFilter = "all";
     let rejectTargetDoctorId = null;
     let activeBlobUrl = null;
+    let idleTimerId = null;
 
     const $ = (id) => document.getElementById(id);
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
     }
 
     function formatPkr(amount) {
@@ -688,26 +712,77 @@
       return Math.max(1, Math.round(b / 1024)) + " KB";
     }
 
+    function sanitizeDownloadName(name) {
+      const cleaned = String(name || "document")
+        .replace(/[\\/:*?"<>|\u0000-\u001F]/g, "_")
+        .trim();
+      return cleaned || "document";
+    }
+
     function docTypeLabel(docType) {
-      const labels = {
-        pmdc_license: "PMDC License",
-        cnic_front: "CNIC Front",
-        cnic_back: "CNIC Back",
-        degree_certificate: "Degree / FCPS",
-      };
-      return labels[docType] || docType;
+      switch (docType) {
+        case "pmdc_license": return "PMDC License";
+        case "cnic_front": return "CNIC Front";
+        case "cnic_back": return "CNIC Back";
+        case "degree_certificate": return "Degree / FCPS";
+        default: return String(docType || "Document");
+      }
+    }
+
+    // Inspect raw bytes before mounting a blob so disguised HTML/SVG files cannot run.
+    function detectSafeMime(buffer) {
+      const b = new Uint8Array(buffer);
+      if (b.length >= 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) {
+        return "image/jpeg";
+      }
+      if (
+        b.length >= 8 &&
+        b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47 &&
+        b[4] === 0x0D && b[5] === 0x0A && b[6] === 0x1A && b[7] === 0x0A
+      ) {
+        return "image/png";
+      }
+      if (
+        b.length >= 12 &&
+        b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+        b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50
+      ) {
+        return "image/webp";
+      }
+      if (
+        b.length >= 5 &&
+        b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2D
+      ) {
+        return "application/pdf";
+      }
+      return null;
     }
 
     function showToast(msg) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add("hidden"), 3400);
+      const toastEl = $("toast");
+      toastEl.textContent = String(msg || "");
+      toastEl.classList.remove("hidden");
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => toastEl.classList.add("hidden"), 3400);
     }
 
     function getToken() {
       return sessionStorage.getItem(TOKEN_KEY);
+    }
+
+    function clearIdleTimer() {
+      if (idleTimerId !== null) {
+        clearTimeout(idleTimerId);
+        idleTimerId = null;
+      }
+    }
+
+    function resetIdleTimer() {
+      if (!getToken()) return;
+      clearIdleTimer();
+      idleTimerId = setTimeout(() => {
+        signOut("Signed out after 15 minutes of inactivity.");
+      }, IDLE_TIMEOUT_MS);
     }
 
     async function apiFetch(path, options = {}) {
@@ -720,7 +795,7 @@
       };
       const res = await fetch(path, { ...options, headers });
       if (res.status === 401 || res.status === 403) {
-        signOut();
+        signOut("Admin session expired. Please sign in again.");
         throw new Error("Admin session expired. Please sign in again.");
       }
       const data = await res.json().catch(() => ({}));
@@ -733,11 +808,47 @@
       return data;
     }
 
-    function signOut() {
+    function signOut(reasonMessage) {
+      clearIdleTimer();
+      closePreviewModal();
       sessionStorage.removeItem(TOKEN_KEY);
       sessionStorage.removeItem(ADMIN_NAME_KEY);
+
+      verifications = [];
+      payoutOverview = null;
+      rejectTargetDoctorId = null;
+      currentFilter = "all";
+
+      $("verificationsList").replaceChildren();
+      $("upcomingPayoutsBody").replaceChildren();
+      $("payoutHistoryBody").replaceChildren();
+      $("searchInput").value = "";
+      $("adminPassword").value = "";
+      $("rejectReasonInput").value = "";
+      $("kpiPending").textContent = "0";
+      $("kpiApproved").textContent = "0";
+      $("kpiRejectedSub").textContent = "0 rejected";
+      $("kpiCycleNet").textContent = "PKR 0";
+      $("kpiCycleCommission").textContent = "5% platform fee: PKR 0";
+      $("kpiBatches").textContent = "0";
+      $("kpiHistNet").textContent = "Total paid: PKR 0";
+
+      document.querySelectorAll(".pill").forEach((p) => {
+        p.classList.toggle("active", p.dataset.filter === "all");
+      });
+
+      $("rejectModal").classList.add("hidden");
       $("dashboardView").classList.add("hidden");
       $("loginView").classList.remove("hidden");
+
+      const loginErr = $("loginError");
+      if (typeof reasonMessage === "string" && reasonMessage.trim()) {
+        loginErr.textContent = reasonMessage;
+        loginErr.classList.remove("hidden");
+      } else {
+        loginErr.textContent = "";
+        loginErr.classList.add("hidden");
+      }
     }
 
     async function loadDashboardData() {
@@ -745,8 +856,8 @@
         apiFetch("/admin/verifications"),
         apiFetch("/admin/payouts/overview"),
       ]);
-      verifications = verifData;
-      payoutOverview = payoutData;
+      verifications = Array.isArray(verifData) ? verifData : [];
+      payoutOverview = payoutData || null;
       renderKpis();
       renderVerifications();
       renderPayouts();
@@ -757,33 +868,33 @@
       const approved = verifications.filter((v) => v.verification_status === "approved").length;
       const rejected = verifications.filter((v) => v.verification_status === "rejected").length;
 
-      $("kpiPending").textContent = pending;
-      $("kpiApproved").textContent = approved;
+      $("kpiPending").textContent = String(pending);
+      $("kpiApproved").textContent = String(approved);
       $("kpiRejectedSub").textContent = rejected + " rejected";
 
       if (payoutOverview) {
         $("kpiCycleNet").textContent = formatPkr(payoutOverview.current_cycle_net_pkr);
         $("kpiCycleCommission").textContent =
           "5% platform fee: " + formatPkr(payoutOverview.current_cycle_commission_pkr);
-        $("kpiBatches").textContent = payoutOverview.total_batches_count;
+        $("kpiBatches").textContent = String(payoutOverview.total_batches_count || 0);
         $("kpiHistNet").textContent = "Total paid: " + formatPkr(payoutOverview.historical_net_pkr);
       }
     }
 
-    function statusBadge(status) {
-      if (status === "approved") return '<span class="badge badge-approved">Approved</span>';
-      if (status === "rejected") return '<span class="badge badge-rejected">Rejected</span>';
-      return '<span class="badge badge-pending">Pending Review</span>';
+    function createStatusBadge(status) {
+      if (status === "approved") return el("span", "badge badge-approved", "Approved");
+      if (status === "rejected") return el("span", "badge badge-rejected", "Rejected");
+      return el("span", "badge badge-pending", "Pending Review");
     }
 
-    function feeBadge(item) {
+    function createFeeBadge(item) {
       if (item.registration_fee_refunded) {
-        return '<span class="badge badge-rejected">PKR 5,000 Refundable</span>';
+        return el("span", "badge badge-rejected", "PKR 5,000 Refundable");
       }
       if (item.registration_fee_paid) {
-        return '<span class="badge badge-approved">PKR 5,000 Paid</span>';
+        return el("span", "badge badge-approved", "PKR 5,000 Paid");
       }
-      return '<span class="badge badge-neutral">Fee Unpaid</span>';
+      return el("span", "badge badge-neutral", "Fee Unpaid");
     }
 
     function renderVerifications() {
@@ -798,111 +909,183 @@
       });
 
       const container = $("verificationsList");
+      container.replaceChildren();
+
       if (!filtered.length) {
-        container.innerHTML = '<div class="panel empty-state">No doctors match this filter.</div>';
+        container.appendChild(el("div", "panel empty-state", "No doctors match this filter."));
         return;
       }
 
-      container.innerHTML = filtered.map((item) => {
-        const docsHtml = item.documents.length
-          ? item.documents.map((doc) => `
-              <button type="button" class="file-chip" data-doc-id="${escapeHtml(doc.id)}" data-doc-name="${escapeHtml(doc.file_name)}" data-doc-type="${escapeHtml(docTypeLabel(doc.doc_type))}" data-doc-mime="${escapeHtml(doc.mime_type)}">
-                <strong>${escapeHtml(docTypeLabel(doc.doc_type))}</strong>
-                <small>${escapeHtml(doc.file_name)} · ${formatBytes(doc.file_size_bytes)}</small>
-              </button>
-            `).join("")
-          : '<span style="font-size:13px;color:var(--muted);">No verification documents uploaded yet.</span>';
+      filtered.forEach((item) => {
+        const card = el("article", "doc-card");
 
-        const rejectNote = item.rejection_reason
-          ? `<div class="rejection-note"><strong>Last rejection reason:</strong> ${escapeHtml(item.rejection_reason)}</div>`
-          : "";
+        const header = el("div", "doc-header");
+        const infoWrap = el("div");
+        infoWrap.appendChild(el("div", "doc-name", item.name));
 
+        const meta = el("div", "doc-meta");
+        meta.appendChild(el("strong", "", item.pmdc_number));
+        meta.appendChild(document.createTextNode(" · " + item.specialty + " · " + item.city));
+        meta.appendChild(document.createElement("br"));
+        meta.appendChild(document.createTextNode(item.email + " · " + item.phone));
+        infoWrap.appendChild(meta);
+
+        const badges = el("div", "badges");
+        badges.appendChild(createStatusBadge(item.verification_status));
+        badges.appendChild(createFeeBadge(item));
+
+        header.appendChild(infoWrap);
+        header.appendChild(badges);
+        card.appendChild(header);
+
+        if (item.rejection_reason) {
+          const note = el("div", "rejection-note");
+          note.appendChild(el("strong", "", "Last rejection reason: "));
+          note.appendChild(document.createTextNode(item.rejection_reason));
+          card.appendChild(note);
+        }
+
+        const docsRow = el("div", "docs-row");
+        const docs = Array.isArray(item.documents) ? item.documents : [];
+        if (docs.length) {
+          docs.forEach((doc) => {
+            const label = docTypeLabel(doc.doc_type);
+            const chip = el("button", "file-chip");
+            chip.type = "button";
+            chip.dataset.docId = doc.id || "";
+            chip.dataset.docName = doc.file_name || "document";
+            chip.dataset.docType = label;
+            chip.appendChild(el("strong", "", label));
+            chip.appendChild(
+              el("small", "", (doc.file_name || "document") + " · " + formatBytes(doc.file_size_bytes))
+            );
+            docsRow.appendChild(chip);
+          });
+        } else {
+          docsRow.appendChild(el("span", "muted-sm", "No verification documents uploaded yet."));
+        }
+        card.appendChild(docsRow);
+
+        const actions = el("div", "card-actions");
+        const hintText = !item.registration_fee_paid
+          ? "Doctor must pay PKR 5,000 fee before approval."
+          : "Click any document badge above to inspect from Neon Object Storage.";
+        actions.appendChild(el("span", "muted-xs", hintText));
+
+        const actionBtns = el("div", "action-btns");
         const canApprove = item.registration_fee_paid && item.verification_status !== "approved";
-        const approveHint = !item.registration_fee_paid
-          ? '<span style="font-size:12px;color:var(--muted);">Doctor must pay PKR 5,000 fee before approval.</span>'
-          : '<span style="font-size:12px;color:var(--muted);">Click any document badge above to inspect from Neon Object Storage.</span>';
+        if (item.verification_status !== "approved") {
+          const approveBtn = el("button", "btn btn-primary btn-sm approve-btn", "Approve Doctor");
+          approveBtn.type = "button";
+          approveBtn.dataset.doctorId = item.doctor_id || "";
+          approveBtn.disabled = !canApprove;
+          actionBtns.appendChild(approveBtn);
+        }
+        if (item.verification_status !== "rejected") {
+          const rejectBtn = el("button", "btn btn-danger btn-sm reject-btn", "Reject");
+          rejectBtn.type = "button";
+          rejectBtn.dataset.doctorId = item.doctor_id || "";
+          rejectBtn.dataset.doctorName = item.name || "this doctor";
+          actionBtns.appendChild(rejectBtn);
+        }
+        actions.appendChild(actionBtns);
+        card.appendChild(actions);
 
-        return `
-          <article class="doc-card">
-            <div class="doc-header">
-              <div>
-                <div class="doc-name">${escapeHtml(item.name)}</div>
-                <div class="doc-meta">
-                  <strong>${escapeHtml(item.pmdc_number)}</strong> · ${escapeHtml(item.specialty)} · ${escapeHtml(item.city)}<br />
-                  ${escapeHtml(item.email)} · ${escapeHtml(item.phone)}
-                </div>
-              </div>
-              <div class="badges">
-                ${statusBadge(item.verification_status)}
-                ${feeBadge(item)}
-              </div>
-            </div>
-            ${rejectNote}
-            <div class="docs-row">${docsHtml}</div>
-            <div class="card-actions">
-              ${approveHint}
-              <div class="action-btns">
-                ${item.verification_status !== "approved" ? `
-                  <button type="button" class="btn btn-primary btn-sm approve-btn" data-doctor-id="${escapeHtml(item.doctor_id)}" ${canApprove ? "" : "disabled"}>
-                    Approve Doctor
-                  </button>
-                ` : ""}
-                ${item.verification_status !== "rejected" ? `
-                  <button type="button" class="btn btn-danger btn-sm reject-btn" data-doctor-id="${escapeHtml(item.doctor_id)}" data-doctor-name="${escapeHtml(item.name)}">
-                    Reject
-                  </button>
-                ` : ""}
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
+        container.appendChild(card);
+      });
+    }
+
+    function appendEmptyRow(tbody, colspan, text) {
+      const tr = document.createElement("tr");
+      const td = el("td", "empty-state", text);
+      td.colSpan = colspan;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
     }
 
     function renderPayouts() {
       const upBody = $("upcomingPayoutsBody");
       const histBody = $("payoutHistoryBody");
+      upBody.replaceChildren();
+      histBody.replaceChildren();
 
-      if (!payoutOverview || !payoutOverview.upcoming_doctors.length) {
-        upBody.innerHTML = '<tr><td colspan="8" class="empty-state">No paid bookings ready for weekly settlement.</td></tr>';
+      const upcoming = payoutOverview && Array.isArray(payoutOverview.upcoming_doctors)
+        ? payoutOverview.upcoming_doctors
+        : [];
+      if (!upcoming.length) {
+        appendEmptyRow(upBody, 8, "No paid bookings ready for weekly settlement.");
       } else {
-        upBody.innerHTML = payoutOverview.upcoming_doctors.map((row) => `
-          <tr>
-            <td><strong>${escapeHtml(row.doctor_name)}</strong><br /><small style="color:var(--muted);">${escapeHtml(row.specialty)}</small></td>
-            <td>${escapeHtml(row.pmdc_number)}</td>
-            <td>${row.visits_count}</td>
-            <td>${formatPkr(row.gross_pkr)}</td>
-            <td>${formatPkr(row.commission_pkr)}</td>
-            <td>${formatPkr(row.refund_adjustments_pkr)}</td>
-            <td><strong>${formatPkr(row.net_pkr)}</strong></td>
-            <td>${escapeHtml(row.masked_bank_account)}</td>
-          </tr>
-        `).join("");
+        upcoming.forEach((row) => {
+          const tr = document.createElement("tr");
+
+          const docTd = document.createElement("td");
+          docTd.appendChild(el("strong", "", row.doctor_name));
+          docTd.appendChild(document.createElement("br"));
+          docTd.appendChild(el("span", "cell-sub", row.specialty));
+          tr.appendChild(docTd);
+
+          tr.appendChild(el("td", "", row.pmdc_number));
+          tr.appendChild(el("td", "", String(row.visits_count ?? 0)));
+          tr.appendChild(el("td", "", formatPkr(row.gross_pkr)));
+          tr.appendChild(el("td", "", formatPkr(row.commission_pkr)));
+          tr.appendChild(el("td", "", formatPkr(row.refund_adjustments_pkr)));
+
+          const netTd = document.createElement("td");
+          netTd.appendChild(el("strong", "", formatPkr(row.net_pkr)));
+          tr.appendChild(netTd);
+
+          tr.appendChild(el("td", "", row.masked_bank_account));
+          upBody.appendChild(tr);
+        });
       }
 
-      if (!payoutOverview || !payoutOverview.history.length) {
-        histBody.innerHTML = '<tr><td colspan="8" class="empty-state">No weekly payout batches recorded yet.</td></tr>';
+      const history = payoutOverview && Array.isArray(payoutOverview.history)
+        ? payoutOverview.history
+        : [];
+      if (!history.length) {
+        appendEmptyRow(histBody, 8, "No weekly payout batches recorded yet.");
       } else {
-        histBody.innerHTML = payoutOverview.history.map((b) => `
-          <tr>
-            <td><strong>${escapeHtml(b.period_label)}</strong></td>
-            <td>${escapeHtml(b.doctor_name)}<br /><small style="color:var(--muted);">${escapeHtml(b.pmdc_number)}</small></td>
-            <td>${b.visits_count}</td>
-            <td>${formatPkr(b.gross_pkr)}</td>
-            <td>${formatPkr(b.commission_pkr)}</td>
-            <td><strong>${formatPkr(b.net_pkr)}</strong></td>
-            <td>${escapeHtml(b.masked_bank_account)}</td>
-            <td><span class="badge badge-approved">${escapeHtml(b.status.toUpperCase())}</span></td>
-          </tr>
-        `).join("");
+        history.forEach((b) => {
+          const tr = document.createElement("tr");
+
+          const periodTd = document.createElement("td");
+          periodTd.appendChild(el("strong", "", b.period_label));
+          tr.appendChild(periodTd);
+
+          const docTd = document.createElement("td");
+          docTd.appendChild(el("strong", "", b.doctor_name));
+          docTd.appendChild(document.createElement("br"));
+          docTd.appendChild(el("span", "cell-sub", b.pmdc_number));
+          tr.appendChild(docTd);
+
+          tr.appendChild(el("td", "", String(b.visits_count ?? 0)));
+          tr.appendChild(el("td", "", formatPkr(b.gross_pkr)));
+          tr.appendChild(el("td", "", formatPkr(b.commission_pkr)));
+
+          const netTd = document.createElement("td");
+          netTd.appendChild(el("strong", "", formatPkr(b.net_pkr)));
+          tr.appendChild(netTd);
+
+          tr.appendChild(el("td", "", b.masked_bank_account));
+
+          const statusTd = document.createElement("td");
+          statusTd.appendChild(el("span", "badge badge-approved", String(b.status || "").toUpperCase()));
+          tr.appendChild(statusTd);
+
+          histBody.appendChild(tr);
+        });
       }
     }
 
-    async function openDocumentPreview(docId, docType, fileName, mimeType) {
+    async function openDocumentPreview(docId, docType, fileName) {
+      const safeName = sanitizeDownloadName(fileName);
       $("previewTitle").textContent = docType;
-      $("previewSub").textContent = fileName;
-      $("previewContent").innerHTML = "Loading secure document from cloud storage...";
-      $("downloadDocLink").removeAttribute("href");
+      $("previewSub").textContent = safeName;
+      $("previewContent").replaceChildren(document.createTextNode("Loading secure document from cloud storage..."));
+
+      const dl = $("downloadDocLink");
+      dl.removeAttribute("href");
+      dl.classList.add("hidden");
       $("previewModal").classList.remove("hidden");
 
       if (activeBlobUrl) {
@@ -914,32 +1097,62 @@
         const res = await fetch("/verification/documents/" + encodeURIComponent(docId) + "/file", {
           headers: { Authorization: "Bearer " + getToken() },
         });
+        if (res.status === 401 || res.status === 403) {
+          signOut("Admin session expired. Please sign in again.");
+          return;
+        }
         if (!res.ok) throw new Error("Could not load file (" + res.status + ").");
-        const blob = await res.blob();
-        activeBlobUrl = URL.createObjectURL(blob);
 
-        const dl = $("downloadDocLink");
+        const buffer = await res.arrayBuffer();
+        const safeMime = detectSafeMime(buffer);
+        if (!safeMime) {
+          throw new Error("Blocked preview: file bytes do not match a valid PDF, JPEG, PNG, or WEBP document.");
+        }
+
+        const safeBlob = new Blob([buffer], { type: safeMime });
+        activeBlobUrl = URL.createObjectURL(safeBlob);
+
         dl.href = activeBlobUrl;
-        dl.download = fileName;
+        dl.download = safeName;
+        dl.classList.remove("hidden");
 
-        const isPdf = (mimeType || blob.type || "").includes("pdf") || fileName.toLowerCase().endsWith(".pdf");
-        if (isPdf) {
-          $("previewContent").innerHTML = `<iframe src="${activeBlobUrl}" title="PDF Preview"></iframe>`;
+        const previewBox = $("previewContent");
+        previewBox.replaceChildren();
+
+        if (safeMime === "application/pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = activeBlobUrl;
+          iframe.title = "PDF Preview";
+          iframe.referrerPolicy = "no-referrer";
+          previewBox.appendChild(iframe);
         } else {
-          $("previewContent").innerHTML = `<img src="${activeBlobUrl}" alt="${escapeHtml(fileName)}" />`;
+          const img = document.createElement("img");
+          img.src = activeBlobUrl;
+          img.alt = safeName;
+          img.referrerPolicy = "no-referrer";
+          previewBox.appendChild(img);
         }
       } catch (err) {
-        $("previewContent").innerHTML = `<div style="color:var(--err-ink);padding:20px;font-weight:700;">${escapeHtml(err.message)}</div>`;
+        $("previewContent").replaceChildren(el("div", "preview-error", err.message || "Preview failed."));
       }
     }
 
     function closePreviewModal() {
       $("previewModal").classList.add("hidden");
+      $("previewContent").replaceChildren();
+      const dl = $("downloadDocLink");
+      dl.removeAttribute("href");
+      dl.classList.add("hidden");
       if (activeBlobUrl) {
         URL.revokeObjectURL(activeBlobUrl);
         activeBlobUrl = null;
       }
     }
+
+    // ---- Activity listeners for idle timeout ----
+    ["click", "keydown", "mousemove", "scroll"].forEach((evt) => {
+      document.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
 
     // ---- Event Listeners ----
     $("loginForm").addEventListener("submit", async (e) => {
@@ -959,15 +1172,20 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.detail || "Invalid administrator credentials.");
+        if (typeof data.access_token !== "string" || !data.access_token) {
+          throw new Error("Server did not return a valid session token.");
+        }
 
         sessionStorage.setItem(TOKEN_KEY, data.access_token);
-        sessionStorage.setItem(ADMIN_NAME_KEY, data.name || data.email);
-        $("adminNameChip").textContent = data.name || data.email;
+        sessionStorage.setItem(ADMIN_NAME_KEY, data.name || data.email || "Administrator");
+        $("adminPassword").value = "";
+        $("adminNameChip").textContent = data.name || data.email || "Administrator";
         $("loginView").classList.add("hidden");
         $("dashboardView").classList.remove("hidden");
+        resetIdleTimer();
         await loadDashboardData();
       } catch (err) {
-        $("loginError").textContent = err.message;
+        $("loginError").textContent = err.message || "Sign in failed.";
         $("loginError").classList.remove("hidden");
       } finally {
         $("loginBtn").disabled = false;
@@ -975,7 +1193,7 @@
       }
     });
 
-    $("logoutBtn").addEventListener("click", signOut);
+    $("logoutBtn").addEventListener("click", () => signOut());
     $("refreshBtn").addEventListener("click", async () => {
       try {
         await loadDashboardData();
@@ -1012,8 +1230,7 @@
         openDocumentPreview(
           fileBtn.dataset.docId,
           fileBtn.dataset.docType,
-          fileBtn.dataset.docName,
-          fileBtn.dataset.docMime
+          fileBtn.dataset.docName
         );
         return;
       }
@@ -1074,7 +1291,8 @@
       $("runWeeklyBtn").disabled = true;
       try {
         const created = await apiFetch("/admin/payouts/run-weekly", { method: "POST" });
-        showToast("Weekly payout batch completed (" + created.length + " doctor settlements).");
+        const count = Array.isArray(created) ? created.length : 0;
+        showToast("Weekly payout batch completed (" + count + " doctor settlements).");
         await loadDashboardData();
       } catch (err) {
         showToast(err.message);
@@ -1093,17 +1311,17 @@
       if (e.target === $("rejectModal")) $("rejectModal").classList.add("hidden");
     });
 
-    // Auto-resume active admin session on page refresh
+    // Verify existing session before revealing the dashboard
     (async function boot() {
-      if (getToken()) {
+      if (!getToken()) return;
+      try {
+        await loadDashboardData();
         $("adminNameChip").textContent = sessionStorage.getItem(ADMIN_NAME_KEY) || "Administrator";
         $("loginView").classList.add("hidden");
         $("dashboardView").classList.remove("hidden");
-        try {
-          await loadDashboardData();
-        } catch (_) {
-          signOut();
-        }
+        resetIdleTimer();
+      } catch (_) {
+        signOut();
       }
     })();
   </script>
